@@ -1,6 +1,6 @@
 # Security
 
-sweepr removes files, so a bug that makes it remove the wrong thing is treated
+diskundo removes files, so a bug that makes it remove the wrong thing is treated
 as a security issue.
 
 ## Reporting
@@ -16,7 +16,7 @@ In scope:
   intended target.
 - Races between scan and removal (symlink or directory swaps).
 - Hostile content in scanned folders (e.g. a repository whose git config tries
-  to run code when sweepr inspects it).
+  to run code when diskundo inspects it).
 - Loss of quarantined data before the retention period ends.
 
 Out of scope: an attacker who can already write to your home directory as you.
@@ -32,7 +32,7 @@ Out of scope: an attacker who can already write to your home directory as you.
 3. **Quarantine** (`internal/quarantine`): removal is a `rename` into a
    journaled session directory. The journal entry is written and fsynced before
    the move.
-4. **Plan re-derivation** (`cmd/sweepr apply`): each entry in a plan file must
+4. **Plan re-derivation** (`cmd/diskundo apply`): each entry in a plan file must
    still be produced by the rule or artifact kind it names.
-5. **No privilege**: sweepr refuses to run as root and never calls `sudo`.
+5. **No privilege**: diskundo refuses to run as root and never calls `sudo`.
 6. **No dependencies**: only the Go standard library.

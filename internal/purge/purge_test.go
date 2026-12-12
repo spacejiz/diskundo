@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/spacejiz/sweepr/internal/safety"
+	"github.com/spacejiz/diskundo/internal/safety"
 )
 
 func mk(t *testing.T, root string, files ...string) {

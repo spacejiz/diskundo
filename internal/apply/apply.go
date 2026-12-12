@@ -6,11 +6,11 @@ import (
 	"context"
 	"errors"
 
-	"github.com/spacejiz/sweepr/internal/fsutil"
-	"github.com/spacejiz/sweepr/internal/oplog"
-	"github.com/spacejiz/sweepr/internal/plan"
-	"github.com/spacejiz/sweepr/internal/quarantine"
-	"github.com/spacejiz/sweepr/internal/safety"
+	"github.com/spacejiz/diskundo/internal/fsutil"
+	"github.com/spacejiz/diskundo/internal/oplog"
+	"github.com/spacejiz/diskundo/internal/plan"
+	"github.com/spacejiz/diskundo/internal/quarantine"
+	"github.com/spacejiz/diskundo/internal/safety"
 )
 
 // Executor carries out a removal.

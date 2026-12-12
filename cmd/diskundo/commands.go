@@ -12,16 +12,16 @@ import (
 	"text/tabwriter"
 	"time"
 
-	"github.com/spacejiz/sweepr/internal/fsutil"
-	"github.com/spacejiz/sweepr/internal/oplog"
-	"github.com/spacejiz/sweepr/internal/plan"
-	"github.com/spacejiz/sweepr/internal/purge"
-	"github.com/spacejiz/sweepr/internal/quarantine"
-	"github.com/spacejiz/sweepr/internal/rules"
-	"github.com/spacejiz/sweepr/internal/safety"
-	"github.com/spacejiz/sweepr/internal/scan"
-	"github.com/spacejiz/sweepr/internal/ui"
-	"github.com/spacejiz/sweepr/internal/uninstall"
+	"github.com/spacejiz/diskundo/internal/fsutil"
+	"github.com/spacejiz/diskundo/internal/oplog"
+	"github.com/spacejiz/diskundo/internal/plan"
+	"github.com/spacejiz/diskundo/internal/purge"
+	"github.com/spacejiz/diskundo/internal/quarantine"
+	"github.com/spacejiz/diskundo/internal/rules"
+	"github.com/spacejiz/diskundo/internal/safety"
+	"github.com/spacejiz/diskundo/internal/scan"
+	"github.com/spacejiz/diskundo/internal/ui"
+	"github.com/spacejiz/diskundo/internal/uninstall"
 )
 
 type scanResult = scan.Result
@@ -86,7 +86,7 @@ func (a *app) cmdApply(ctx context.Context, args []string) error {
 		return err
 	}
 	if len(pos) != 1 {
-		return errors.New("usage: sweepr apply PLAN_FILE")
+		return errors.New("usage: diskundo apply PLAN_FILE")
 	}
 	p, err := plan.Load(pos[0], time.Now())
 	if err != nil {
@@ -144,7 +144,7 @@ func (a *app) cmdUninstall(ctx context.Context, args []string) error {
 		return nil
 	}
 	if len(pos) == 0 {
-		return errors.New(`usage: sweepr uninstall "App Name"`)
+		return errors.New(`usage: diskundo uninstall "App Name"`)
 	}
 	query := strings.Join(pos, " ")
 	exact, suggestions := uninstall.Find(a.env.AppDirs, query)
@@ -269,7 +269,7 @@ func (a *app) listSessions() error {
 		total += s.Bytes()
 	}
 	tw.Flush()
-	a.ui.Printf("\n%s held in quarantine. Undo with %s, free now with %s.\n", ui.HumanBytes(total), a.ui.Cyan("sweepr restore SESSION"), a.ui.Cyan("sweepr empty"))
+	a.ui.Printf("\n%s held in quarantine. Undo with %s, free now with %s.\n", ui.HumanBytes(total), a.ui.Cyan("diskundo restore SESSION"), a.ui.Cyan("diskundo empty"))
 	return nil
 }
 
@@ -315,7 +315,7 @@ func (a *app) cmdRestore(_ context.Context, args []string) error {
 	case len(pos) == 0:
 		return a.listSessions()
 	default:
-		return errors.New("usage: sweepr restore [SESSION] [--path PATH]")
+		return errors.New("usage: diskundo restore [SESSION] [--path PATH]")
 	}
 
 	var match func(quarantine.Entry) bool
@@ -397,7 +397,7 @@ func (a *app) cmdEmpty(_ context.Context, args []string) error {
 			return err
 		}
 	} else {
-		return errors.New("usage: sweepr empty [SESSION]")
+		return errors.New("usage: diskundo empty [SESSION]")
 	}
 	var total int64
 	for _, s := range targets {

@@ -6,7 +6,7 @@
     "risk": "safe",
     "description": "Per-app caches in ~/Library/Caches. Apps rebuild them on demand. Apple's own caches are left alone.",
     "paths": ["~/Library/Caches/*"],
-    "exclude": ["com.apple.*", "CloudKit", "sweepr", "FamilyCircle", "GeoServices"]
+    "exclude": ["com.apple.*", "CloudKit", "diskundo", "FamilyCircle", "GeoServices"]
   },
   {
     "id": "user-logs",
@@ -15,7 +15,7 @@
     "risk": "safe",
     "description": "Log files and crash reports written by apps.",
     "paths": ["~/Library/Logs/*"],
-    "exclude": ["sweepr"]
+    "exclude": ["diskundo"]
   },
   {
     "id": "xcode-derived-data",

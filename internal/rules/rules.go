@@ -1,4 +1,4 @@
-// Package rules defines what `sweepr clean` looks for.
+// Package rules defines what `diskundo clean` looks for.
 //
 // Rules are data (builtin.json), not code, so every target can be reviewed
 // in one file and a pull request that adds a target is easy to audit.

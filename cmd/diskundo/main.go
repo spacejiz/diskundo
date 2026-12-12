@@ -1,4 +1,4 @@
-// Command sweepr reclaims disk space on macOS without ever deleting
+// Command diskundo reclaims disk space on macOS without ever deleting
 // something you cannot get back.
 package main
 
@@ -15,17 +15,17 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/spacejiz/sweepr/internal/apply"
-	"github.com/spacejiz/sweepr/internal/config"
-	"github.com/spacejiz/sweepr/internal/env"
-	"github.com/spacejiz/sweepr/internal/fsutil"
-	"github.com/spacejiz/sweepr/internal/oplog"
-	"github.com/spacejiz/sweepr/internal/plan"
-	"github.com/spacejiz/sweepr/internal/purge"
-	"github.com/spacejiz/sweepr/internal/quarantine"
-	"github.com/spacejiz/sweepr/internal/rules"
-	"github.com/spacejiz/sweepr/internal/safety"
-	"github.com/spacejiz/sweepr/internal/ui"
+	"github.com/spacejiz/diskundo/internal/apply"
+	"github.com/spacejiz/diskundo/internal/config"
+	"github.com/spacejiz/diskundo/internal/env"
+	"github.com/spacejiz/diskundo/internal/fsutil"
+	"github.com/spacejiz/diskundo/internal/oplog"
+	"github.com/spacejiz/diskundo/internal/plan"
+	"github.com/spacejiz/diskundo/internal/purge"
+	"github.com/spacejiz/diskundo/internal/quarantine"
+	"github.com/spacejiz/diskundo/internal/rules"
+	"github.com/spacejiz/diskundo/internal/safety"
+	"github.com/spacejiz/diskundo/internal/ui"
 )
 
 // version is set at build time with -ldflags "-X main.version=...".
@@ -40,30 +40,30 @@ var busy atomic.Bool
 // Commands that change files take an exclusive lock.
 var mutating = map[string]bool{"clean": true, "purge": true, "uninstall": true, "apply": true, "restore": true, "empty": true}
 
-const usage = `sweepr - reclaim disk space on macOS, safely and reversibly
+const usage = `diskundo - reclaim disk space on macOS, safely and reversibly
 
 Usage:
-  sweepr scan    [--all] [--json]           Show what clean would remove (read-only)
-  sweepr clean   [--all] [--yes] [--plan FILE] [--permanent]
+  diskundo scan    [--all] [--json]           Show what clean would remove (read-only)
+  diskundo clean   [--all] [--yes] [--plan FILE] [--permanent]
                                             Move caches, logs and dev caches to quarantine
-  sweepr purge   [DIR...] [--yes] [--include-recent] [--plan FILE] [--dry-run] [--json]
+  diskundo purge   [DIR...] [--yes] [--include-recent] [--plan FILE] [--dry-run] [--json]
                                             Remove rebuildable build artifacts (node_modules, target, ...)
-  sweepr uninstall APP [--keep-data] [--yes] [--dry-run]
+  diskundo uninstall APP [--keep-data] [--yes] [--dry-run]
                                             Remove an app and the files it left behind
-  sweepr uninstall --list                   List installed apps
-  sweepr apply FILE [--yes] [--permanent]   Carry out a reviewed plan file
-  sweepr restore [SESSION] [--path PATH] [--yes]
+  diskundo uninstall --list                   List installed apps
+  diskundo apply FILE [--yes] [--permanent]   Carry out a reviewed plan file
+  diskundo restore [SESSION] [--path PATH] [--yes]
                                             List quarantine sessions, or undo one
-  sweepr empty   [SESSION] [--yes]          Free quarantined space now (cannot be undone)
-  sweepr rules   [--json]                   List cleanup rules
-  sweepr log     [-n N]                     Show the operations log
-  sweepr version
+  diskundo empty   [SESSION] [--yes]          Free quarantined space now (cannot be undone)
+  diskundo rules   [--json]                   List cleanup rules
+  diskundo log     [-n N]                     Show the operations log
+  diskundo version
 
 Nothing is deleted outright: removed files go to a quarantine and are deleted
 for good after the retention period (default 7 days), or when you run
-"sweepr empty". Run "sweepr restore" to undo.
+"diskundo empty". Run "diskundo restore" to undo.
 
-Config: ~/.config/sweepr/config.json`
+Config: ~/.config/diskundo/config.json`
 
 func main() {
 	os.Exit(run(os.Args[1:]))
@@ -80,7 +80,7 @@ func run(args []string) int {
 		fmt.Println(usage)
 		return 0
 	case "version", "--version", "-v":
-		fmt.Println("sweepr", version)
+		fmt.Println("diskundo", version)
 		return 0
 	}
 
@@ -101,7 +101,7 @@ func run(args []string) int {
 
 	a, err := newApp()
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "sweepr:", err)
+		fmt.Fprintln(os.Stderr, "diskundo:", err)
 		return 1
 	}
 	handlers := map[string]func(context.Context, []string) error{
@@ -117,13 +117,13 @@ func run(args []string) int {
 	}
 	h, ok := handlers[cmd]
 	if !ok {
-		fmt.Fprintf(os.Stderr, "sweepr: unknown command %q\n\n%s\n", cmd, usage)
+		fmt.Fprintf(os.Stderr, "diskundo: unknown command %q\n\n%s\n", cmd, usage)
 		return 2
 	}
 	if mutating[cmd] {
 		unlock, err := a.lock()
 		if err != nil {
-			fmt.Fprintln(os.Stderr, "sweepr:", err)
+			fmt.Fprintln(os.Stderr, "diskundo:", err)
 			return 1
 		}
 		defer unlock()
@@ -136,7 +136,7 @@ func run(args []string) int {
 		if errors.Is(err, flag.ErrHelp) {
 			return 0
 		}
-		fmt.Fprintln(os.Stderr, "sweepr:", err)
+		fmt.Fprintln(os.Stderr, "diskundo:", err)
 		return 1
 	}
 	return 0
@@ -154,7 +154,7 @@ type app struct {
 
 func newApp() (*app, error) {
 	if os.Geteuid() == 0 {
-		return nil, errors.New("do not run sweepr as root; it only cleans your own files")
+		return nil, errors.New("do not run diskundo as root; it only cleans your own files")
 	}
 	e, err := env.Detect()
 	if err != nil {
@@ -164,7 +164,7 @@ func newApp() (*app, error) {
 	if err != nil {
 		return nil, err
 	}
-	// sweepr's own data (quarantine, logs, config) is never a removal target.
+	// diskundo's own data (quarantine, logs, config) is never a removal target.
 	protect := append([]string{e.DataDir, e.LogDir, e.ConfigDir}, cfg.Protect...)
 	g, err := safety.NewGuard(e.Home, e.AppDirs, protect, purge.ArtifactNames())
 	if err != nil {
@@ -183,19 +183,19 @@ func newApp() (*app, error) {
 	return &app{env: e, cfg: cfg, guard: g, store: store, log: oplog.New(e.LogDir), ui: ui.New(), rules: rs}, nil
 }
 
-// lock takes an exclusive, non-blocking lock so two sweepr processes never
+// lock takes an exclusive, non-blocking lock so two diskundo processes never
 // move, restore or empty the same files at the same time.
 func (a *app) lock() (func(), error) {
 	if err := os.MkdirAll(a.env.DataDir, 0o700); err != nil {
 		return nil, err
 	}
-	f, err := os.OpenFile(filepath.Join(a.env.DataDir, "sweepr.lock"), os.O_CREATE|os.O_RDWR, 0o600)
+	f, err := os.OpenFile(filepath.Join(a.env.DataDir, "diskundo.lock"), os.O_CREATE|os.O_RDWR, 0o600)
 	if err != nil {
 		return nil, err
 	}
 	if err := syscall.Flock(int(f.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err != nil {
 		f.Close()
-		return nil, errors.New("another sweepr is already running; try again when it has finished")
+		return nil, errors.New("another diskundo is already running; try again when it has finished")
 	}
 	return func() {
 		_ = syscall.Flock(int(f.Fd()), syscall.LOCK_UN)
@@ -284,7 +284,7 @@ func (a *app) cmdClean(ctx context.Context, args []string, readOnly bool) error 
 			}
 		}
 		a.ui.Printf("\n%s can be reclaimed by %s (safe rules only). Add %s for review-level rules.\n",
-			a.ui.Bold(ui.HumanBytes(safe)), a.ui.Cyan("sweepr clean"), a.ui.Cyan("--all"))
+			a.ui.Bold(ui.HumanBytes(safe)), a.ui.Cyan("diskundo clean"), a.ui.Cyan("--all"))
 		return nil
 	}
 
@@ -333,7 +333,7 @@ func (a *app) cmdPurge(ctx context.Context, args []string) error {
 		roots = purge.DefaultRoots(a.env.Home)
 	}
 	if len(roots) == 0 {
-		return errors.New("no project folders found; pass one, e.g. sweepr purge ~/code, or set purge_roots in the config")
+		return errors.New("no project folders found; pass one, e.g. diskundo purge ~/code, or set purge_roots in the config")
 	}
 	for i, r := range roots {
 		if roots[i], err = config.ExpandHome(r, a.env.Home); err != nil {
@@ -418,7 +418,7 @@ func (a *app) finish(ctx context.Context, kind string, items []plan.Item, yes, p
 		if err := plan.Save(planOut, p); err != nil {
 			return err
 		}
-		a.ui.Printf("Wrote %d items (%s) to %s. Review it, then run: sweepr apply %s\n", len(items), ui.HumanBytes(total), planOut, planOut)
+		a.ui.Printf("Wrote %d items (%s) to %s. Review it, then run: diskundo apply %s\n", len(items), ui.HumanBytes(total), planOut, planOut)
 		return nil
 	}
 	verb := "Move %d items (%s) to quarantine?"
@@ -464,8 +464,8 @@ func (a *app) execute(ctx context.Context, command string, items []plan.Item, pe
 		return nil
 	}
 	a.ui.Printf("\n%s Moved %d items (%s) to quarantine session %s.\n", a.ui.Green("✓"), len(rep.Done), ui.HumanBytes(rep.Bytes), a.ui.Bold(rep.Session))
-	a.ui.Printf("  Undo:        %s\n", a.ui.Cyan("sweepr restore "+rep.Session))
-	a.ui.Printf("  Free it now: %s   (otherwise freed automatically after %d days)\n", a.ui.Cyan("sweepr empty"), a.cfg.RetentionDays)
+	a.ui.Printf("  Undo:        %s\n", a.ui.Cyan("diskundo restore "+rep.Session))
+	a.ui.Printf("  Free it now: %s   (otherwise freed automatically after %d days)\n", a.ui.Cyan("diskundo empty"), a.cfg.RetentionDays)
 	return nil
 }
 

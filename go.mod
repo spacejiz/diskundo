@@ -1,3 +1,3 @@
-module github.com/spacejiz/sweepr
+module github.com/spacejiz/diskundo
 
 go 1.23

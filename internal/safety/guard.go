@@ -1,6 +1,6 @@
 // Package safety decides whether a path may ever be removed.
 //
-// Every removal in sweepr goes through Guard.Check right before it happens,
+// Every removal in diskundo goes through Guard.Check right before it happens,
 // so the rules here are the last line of defence against bad rules, tampered
 // plan files, or a filesystem that changed after the scan.
 package safety

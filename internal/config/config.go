@@ -1,4 +1,4 @@
-// Package config loads ~/.config/sweepr/config.json.
+// Package config loads ~/.config/diskundo/config.json.
 package config
 
 import (
@@ -11,7 +11,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/spacejiz/sweepr/internal/rules"
+	"github.com/spacejiz/diskundo/internal/rules"
 )
 
 // Config is the user's configuration. Every field is optional.
@@ -24,7 +24,7 @@ type Config struct {
 	Exclude []string `json:"exclude"`
 	// Protect lists extra paths the safety guard must never remove.
 	Protect []string `json:"protect"`
-	// PurgeRoots are the folders `sweepr purge` searches by default.
+	// PurgeRoots are the folders `diskundo purge` searches by default.
 	PurgeRoots []string `json:"purge_roots"`
 	// DisabledRules are rule ids to skip.
 	DisabledRules []string `json:"disabled_rules"`
@@ -36,7 +36,7 @@ type Config struct {
 func Default() *Config { return &Config{RetentionDays: 7} }
 
 // Load reads the file at path. A missing file yields defaults. A file that
-// exists but cannot be parsed is an error: sweepr never runs with a broken
+// exists but cannot be parsed is an error: diskundo never runs with a broken
 // exclude list.
 func Load(path, home string) (*Config, error) {
 	c := Default()

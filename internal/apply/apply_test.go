@@ -7,13 +7,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/spacejiz/sweepr/internal/env"
-	"github.com/spacejiz/sweepr/internal/oplog"
-	"github.com/spacejiz/sweepr/internal/plan"
-	"github.com/spacejiz/sweepr/internal/quarantine"
-	"github.com/spacejiz/sweepr/internal/rules"
-	"github.com/spacejiz/sweepr/internal/safety"
-	"github.com/spacejiz/sweepr/internal/scan"
+	"github.com/spacejiz/diskundo/internal/env"
+	"github.com/spacejiz/diskundo/internal/oplog"
+	"github.com/spacejiz/diskundo/internal/plan"
+	"github.com/spacejiz/diskundo/internal/quarantine"
+	"github.com/spacejiz/diskundo/internal/rules"
+	"github.com/spacejiz/diskundo/internal/safety"
+	"github.com/spacejiz/diskundo/internal/scan"
 )
 
 // End to end on a fake home: scan with the real builtin rules, apply, make

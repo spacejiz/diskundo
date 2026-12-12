@@ -4,14 +4,14 @@ LDFLAGS := -s -w -X main.version=$(VERSION)
 .PHONY: build test install clean
 
 build:
-	go build -trimpath -ldflags "$(LDFLAGS)" -o bin/sweepr ./cmd/sweepr
+	go build -trimpath -ldflags "$(LDFLAGS)" -o bin/diskundo ./cmd/diskundo
 
 test:
 	go vet ./...
 	go test -race ./...
 
 install:
-	go install -trimpath -ldflags "$(LDFLAGS)" ./cmd/sweepr
+	go install -trimpath -ldflags "$(LDFLAGS)" ./cmd/diskundo
 
 clean:
 	rm -rf bin dist

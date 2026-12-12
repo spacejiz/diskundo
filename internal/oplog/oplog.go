@@ -1,4 +1,4 @@
-// Package oplog appends an audit trail of every change sweepr makes.
+// Package oplog appends an audit trail of every change diskundo makes.
 package oplog
 
 import (
@@ -28,9 +28,9 @@ type Logger struct {
 }
 
 // New returns a logger writing to dir/operations.log. Setting the
-// SWEEPR_NO_LOG environment variable disables logging.
+// DISKUNDO_NO_LOG environment variable disables logging.
 func New(dir string) *Logger {
-	if os.Getenv("SWEEPR_NO_LOG") != "" {
+	if os.Getenv("DISKUNDO_NO_LOG") != "" {
 		return &Logger{}
 	}
 	return &Logger{path: filepath.Join(dir, "operations.log")}

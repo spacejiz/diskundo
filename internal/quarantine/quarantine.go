@@ -1,5 +1,5 @@
 // Package quarantine moves removed files aside instead of deleting them, so
-// every sweepr operation can be undone until the retention period ends.
+// every diskundo operation can be undone until the retention period ends.
 //
 // Each run gets a session directory with an append-only journal. An entry is
 // journaled *before* its file is moved, so a crash mid-move never leaves a
@@ -23,7 +23,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/spacejiz/sweepr/internal/fsutil"
+	"github.com/spacejiz/diskundo/internal/fsutil"
 )
 
 // ErrCrossDevice means the file lives on another volume and cannot be moved
@@ -54,7 +54,7 @@ type Entry struct {
 	State    string    `json:"-"` // pending, stored, restored
 }
 
-// Session is one sweepr run.
+// Session is one diskundo run.
 type Session struct {
 	ID      string
 	Command string

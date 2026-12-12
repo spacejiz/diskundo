@@ -69,10 +69,10 @@ func TestParseRejectsUnknownFields(t *testing.T) {
 
 func TestExpandAppliesExcludes(t *testing.T) {
 	home := t.TempDir()
-	for _, d := range []string{"Library/Caches/com.apple.Safari", "Library/Caches/com.foo", "Library/Caches/sweepr"} {
+	for _, d := range []string{"Library/Caches/com.apple.Safari", "Library/Caches/com.foo", "Library/Caches/diskundo"} {
 		os.MkdirAll(filepath.Join(home, d), 0o755)
 	}
-	r := Rule{ID: "c", Paths: []string{"~/Library/Caches/*"}, Exclude: []string{"com.apple.*", "sweepr"}}
+	r := Rule{ID: "c", Paths: []string{"~/Library/Caches/*"}, Exclude: []string{"com.apple.*", "diskundo"}}
 	got, err := r.Expand(home)
 	if err != nil {
 		t.Fatal(err)

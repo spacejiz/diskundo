@@ -17,10 +17,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/spacejiz/sweepr/internal/plan"
-	"github.com/spacejiz/sweepr/internal/rules"
-	"github.com/spacejiz/sweepr/internal/safety"
-	"github.com/spacejiz/sweepr/internal/scan"
+	"github.com/spacejiz/diskundo/internal/plan"
+	"github.com/spacejiz/diskundo/internal/rules"
+	"github.com/spacejiz/diskundo/internal/safety"
+	"github.com/spacejiz/diskundo/internal/scan"
 )
 
 // Kind is one artifact type.

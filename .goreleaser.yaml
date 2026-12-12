@@ -1,6 +1,6 @@
 version: 2
 builds:
-  - main: ./cmd/sweepr
+  - main: ./cmd/diskundo
     env: [CGO_ENABLED=0]
     goos: [darwin]
     goarch: [arm64, amd64]
@@ -8,7 +8,8 @@ builds:
     ldflags: ["-s -w -X main.version={{.Version}}"]
 archives:
   - formats: [tar.gz]
-    name_template: "sweepr_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    name_template: "diskundo_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files: [LICENSE, README.md, THIRD_PARTY_NOTICES.md]
 checksum:
   name_template: checksums.txt
 changelog:
