@@ -1,0 +1,4 @@
+/bin/
+/dist/
+*.plan.json
+.DS_Store

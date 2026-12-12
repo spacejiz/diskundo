@@ -1,0 +1,187 @@
+[
+  {
+    "id": "user-caches",
+    "name": "App caches",
+    "category": "system",
+    "risk": "safe",
+    "description": "Per-app caches in ~/Library/Caches. Apps rebuild them on demand. Apple's own caches are left alone.",
+    "paths": ["~/Library/Caches/*"],
+    "exclude": ["com.apple.*", "CloudKit", "sweepr", "FamilyCircle", "GeoServices"]
+  },
+  {
+    "id": "user-logs",
+    "name": "App logs and crash reports",
+    "category": "system",
+    "risk": "safe",
+    "description": "Log files and crash reports written by apps.",
+    "paths": ["~/Library/Logs/*"],
+    "exclude": ["sweepr"]
+  },
+  {
+    "id": "xcode-derived-data",
+    "name": "Xcode DerivedData",
+    "category": "developer",
+    "risk": "safe",
+    "description": "Xcode build intermediates and indexes. Rebuilt on the next build.",
+    "paths": ["~/Library/Developer/Xcode/DerivedData/*"]
+  },
+  {
+    "id": "xcode-device-support",
+    "name": "Xcode device support files",
+    "category": "developer",
+    "risk": "review",
+    "description": "Debug symbols copied from connected devices. Re-copied the next time that device is connected.",
+    "paths": [
+      "~/Library/Developer/Xcode/iOS DeviceSupport/*",
+      "~/Library/Developer/Xcode/watchOS DeviceSupport/*",
+      "~/Library/Developer/Xcode/tvOS DeviceSupport/*",
+      "~/Library/Developer/Xcode/visionOS DeviceSupport/*"
+    ]
+  },
+  {
+    "id": "xcode-archives",
+    "name": "Old Xcode archives",
+    "category": "developer",
+    "risk": "review",
+    "description": "Archives older than 90 days. They hold the dSYMs needed to symbolicate crash reports from shipped builds.",
+    "paths": ["~/Library/Developer/Xcode/Archives/*"],
+    "min_age_days": 90
+  },
+  {
+    "id": "simulator-caches",
+    "name": "iOS Simulator caches",
+    "category": "developer",
+    "risk": "safe",
+    "description": "CoreSimulator caches. Simulators and their data are not touched.",
+    "paths": ["~/Library/Developer/CoreSimulator/Caches/*"]
+  },
+  {
+    "id": "npm-cache",
+    "name": "npm cache",
+    "category": "developer",
+    "risk": "safe",
+    "description": "npm's download cache and debug logs.",
+    "paths": ["~/.npm/_cacache", "~/.npm/_logs", "~/.npm/_npx"]
+  },
+  {
+    "id": "js-package-caches",
+    "name": "Yarn / Bun / Deno caches",
+    "category": "developer",
+    "risk": "safe",
+    "description": "Download caches of other JavaScript package managers.",
+    "paths": ["~/.yarn/berry/cache", "~/.bun/install/cache", "~/.cache/deno"]
+  },
+  {
+    "id": "pnpm-store",
+    "name": "pnpm content store",
+    "category": "developer",
+    "risk": "review",
+    "description": "pnpm's shared package store. Projects keep working (they hold hard links), but the next install downloads again.",
+    "paths": ["~/Library/pnpm/store/*"]
+  },
+  {
+    "id": "cargo-cache",
+    "name": "Cargo registry cache",
+    "category": "developer",
+    "risk": "safe",
+    "description": "Downloaded crate archives and sources. Re-downloaded on the next build.",
+    "paths": ["~/.cargo/registry/cache", "~/.cargo/registry/src", "~/.cargo/git/checkouts"]
+  },
+  {
+    "id": "go-module-cache",
+    "name": "Go module cache",
+    "category": "developer",
+    "risk": "review",
+    "description": "Downloaded Go modules. Re-downloaded on the next build; offline builds will fail until then.",
+    "paths": ["~/go/pkg/mod"]
+  },
+  {
+    "id": "gradle-cache",
+    "name": "Gradle caches",
+    "category": "developer",
+    "risk": "review",
+    "description": "Gradle dependency caches and wrapper distributions.",
+    "paths": ["~/.gradle/caches", "~/.gradle/wrapper/dists"]
+  },
+  {
+    "id": "maven-repository",
+    "name": "Maven local repository",
+    "category": "developer",
+    "risk": "review",
+    "description": "Maven's local artifact repository. Locally installed (mvn install) artifacts are lost.",
+    "paths": ["~/.m2/repository"]
+  },
+  {
+    "id": "pip-uv-caches",
+    "name": "Python tool caches",
+    "category": "developer",
+    "risk": "safe",
+    "description": "pip / uv / Poetry caches outside ~/Library/Caches.",
+    "paths": ["~/.cache/pip", "~/.cache/uv", "~/.cache/pypoetry"]
+  },
+  {
+    "id": "editor-caches",
+    "name": "VS Code / Cursor caches",
+    "category": "developer",
+    "risk": "safe",
+    "description": "Electron caches of code editors. Settings, extensions and workspaces are not touched.",
+    "paths": [
+      "~/Library/Application Support/Code/Cache",
+      "~/Library/Application Support/Code/CachedData",
+      "~/Library/Application Support/Code/CachedExtensionVSIXs",
+      "~/Library/Application Support/Code/Code Cache",
+      "~/Library/Application Support/Code/GPUCache",
+      "~/Library/Application Support/Cursor/Cache",
+      "~/Library/Application Support/Cursor/CachedData",
+      "~/Library/Application Support/Cursor/Code Cache",
+      "~/Library/Application Support/Cursor/GPUCache"
+    ]
+  },
+  {
+    "id": "chat-app-caches",
+    "name": "Chat app caches",
+    "category": "apps",
+    "risk": "safe",
+    "description": "Electron caches of Slack, Discord, Teams and Notion. Messages and logins are not touched.",
+    "paths": [
+      "~/Library/Application Support/Slack/Cache",
+      "~/Library/Application Support/Slack/Code Cache",
+      "~/Library/Application Support/Slack/Service Worker/CacheStorage",
+      "~/Library/Application Support/discord/Cache",
+      "~/Library/Application Support/discord/Code Cache",
+      "~/Library/Application Support/Microsoft Teams/Cache",
+      "~/Library/Application Support/Notion/Cache",
+      "~/Library/Application Support/Notion/Code Cache"
+    ]
+  },
+  {
+    "id": "browser-code-caches",
+    "name": "Browser code caches",
+    "category": "apps",
+    "risk": "safe",
+    "description": "Chromium-based browsers' compiled-script and service-worker caches. History, cookies and logins are not touched.",
+    "paths": [
+      "~/Library/Application Support/Google/Chrome/*/Code Cache",
+      "~/Library/Application Support/Google/Chrome/*/Service Worker/CacheStorage",
+      "~/Library/Application Support/Microsoft Edge/*/Code Cache",
+      "~/Library/Application Support/Microsoft Edge/*/Service Worker/CacheStorage",
+      "~/Library/Application Support/BraveSoftware/Brave-Browser/*/Code Cache",
+      "~/Library/Application Support/BraveSoftware/Brave-Browser/*/Service Worker/CacheStorage"
+    ]
+  },
+  {
+    "id": "old-installers",
+    "name": "Old installers in Downloads",
+    "category": "files",
+    "risk": "review",
+    "description": "Disk images and installer packages in ~/Downloads older than 14 days.",
+    "paths": [
+      "~/Downloads/*.dmg",
+      "~/Downloads/*.pkg",
+      "~/Downloads/*.mpkg",
+      "~/Downloads/*.xip",
+      "~/Downloads/*.iso"
+    ],
+    "min_age_days": 14
+  }
+]
